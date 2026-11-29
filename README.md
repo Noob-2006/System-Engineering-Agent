@@ -37,6 +37,15 @@ SE Agent（System Engineering Agent，指令 `seagent`）是自架的 AI 代理�
 | Android 8 以上（arm64） | `SE-Agent_android-arm64_app-universal-debug.apk` | 允許「安裝不明應用程式」後安裝 |
 | iOS／iPadOS | 尚未上架（要 Apple 開發者憑證） | — |
 
+### 用套件管理器
+
+| 管理器 | 指令 | 裝的是 |
+|---|---|---|
+| Scoop（Windows） | `scoop bucket add seagent https://github.com/Noob-2006/System-Engineering-Agent` 然後 `scoop install seagent/seagent` | 命令列（`bucket/seagent.json`） |
+| Homebrew（macOS／Linux） | `brew tap noob-2006/seagent https://github.com/Noob-2006/System-Engineering-Agent` 然後 `brew install noob-2006/seagent/seagent` | 命令列（`Formula/seagent.rb`；App 未公證，Homebrew 不收 cask） |
+| winget（Windows） | `winget install Noob-2006.SEAgent` | 桌機 App（審核中：[microsoft/winget-pkgs#492342](https://github.com/microsoft/winget-pkgs/pull/492342)） |
+| Zed／JetBrains | 編輯器的 ACP Registry 搜尋「SE Agent」 | `seagent acp`（審核中：[agentclientprotocol/registry#818](https://github.com/agentclientprotocol/registry/pull/818)） |
+
 App 第一次開啟時，會安裝並啟動背景服務，再在視窗裡開設定精靈。之後 App 常駐在系統匣，可以開啟主控台、暫停、重新啟動服務、設定登入時啟動、檢查更新。各平台的完整步驟、校驗方式、升級和疑難排解，見 [docs/install.md](docs/install.md)。
 
 ### Linux／伺服器：一個指令

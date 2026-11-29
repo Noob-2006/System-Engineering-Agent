@@ -61,15 +61,15 @@ def main():
             sys.exit(f"pkg-manifests.py: {name} is not in the checksum files")
         return h[name]
 
-    # winget (schema 1.10): the NSIS installer, per-user, silent switches are NSIS defaults.
+    # winget (schema 1.28): the NSIS installer, per-user, silent switches are NSIS defaults.
     nsis = f"SE-Agent_{v}_x64-setup.exe"
     wd = os.path.join(out, "winget", "manifests", "n", "Noob-2006", "SEAgent", v)
-    head = "# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.10.0.schema.json\n\n"
+    head = "# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n\n"
     write(os.path.join(wd, "Noob-2006.SEAgent.yaml"), head.format(kind="version") + f"""PackageIdentifier: Noob-2006.SEAgent
 PackageVersion: {v}
 DefaultLocale: en-US
 ManifestType: version
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 """)
     write(os.path.join(wd, "Noob-2006.SEAgent.installer.yaml"), head.format(kind="installer") + f"""PackageIdentifier: Noob-2006.SEAgent
 PackageVersion: {v}
@@ -84,7 +84,7 @@ Installers:
   InstallerUrl: {rel}/{nsis}
   InstallerSha256: {need(nsis).upper()}
 ManifestType: installer
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 """.replace("ReleaseDate: \n", ""))
     write(os.path.join(wd, "Noob-2006.SEAgent.locale.en-US.yaml"), head.format(kind="defaultLocale") + f"""PackageIdentifier: Noob-2006.SEAgent
 PackageVersion: {v}
@@ -112,7 +112,7 @@ Tags:
 - rust
 ReleaseNotesUrl: https://github.com/{repo}/releases/tag/v{v}
 ManifestType: defaultLocale
-ManifestVersion: 1.10.0
+ManifestVersion: 1.28.0
 """)
 
     # Scoop: the CLI zip (bin\\seagent.exe finds ..\\share\\seagent).

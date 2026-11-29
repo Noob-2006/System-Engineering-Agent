@@ -6,6 +6,11 @@ All notable changes to SE Agent are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+- Scoop bucket (`bucket/seagent.json`) and Homebrew tap formula (`Formula/seagent.rb`) in this
+  repository, for the command line on Windows / macOS / Linux; generated per release by
+  `packaging/release/pkg-manifests.py` (winget manifests now use schema 1.28).
+
 ## [0.2.2] — 2026-11-29
 
 ### Added
