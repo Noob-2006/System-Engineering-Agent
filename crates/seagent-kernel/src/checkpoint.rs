@@ -184,6 +184,30 @@ impl Checkpoints {
         Ok(())
     }
 
+    /// "Racy git": git compares file mtimes to the second unless it was built with USE_NSEC, so a
+    /// tracked file rewritten with the same size within the second its index entry was stat'ed
+    /// looks unchanged. Git's own guard (smudging racily clean entries) does not survive the
+    /// index rewrites `unstage_*` do before `add`, and the snapshot then kept the old content —
+    /// for `restore`'s safety snapshot that lost the user's last edit (seen in CI: 1 in ~100
+    /// runs under load). Re-read every tracked file modified since shortly before the index was
+    /// last written; normally that is just the files changed since the previous snapshot.
+    fn rehash_recent(&self, last_write: std::time::SystemTime) -> Result<(), String> {
+        let since = last_write.checked_sub(std::time::Duration::from_secs(2)).unwrap_or(std::time::UNIX_EPOCH);
+        let names = self.git(&["ls-files", "--cached", "-z"])?;
+        let recent: Vec<String> = names
+            .split('\0')
+            .filter(|n| !n.is_empty())
+            .filter(|n| std::fs::symlink_metadata(self.work.join(n)).and_then(|m| m.modified()).is_ok_and(|m| m >= since))
+            .map(String::from)
+            .collect();
+        for chunk in recent.chunks(200) {
+            let mut args = vec!["add".into(), "--renormalize".into(), "--".into()];
+            args.extend(chunk.iter().map(|n| format!(":(literal){n}")));
+            self.git_args(&args)?;
+        }
+        Ok(())
+    }
+
     /// Unstage newly added/modified files over the size limit (datasets, model weights).
     fn drop_large(&self) -> Result<(), String> {
         if self.limits.max_file_bytes == 0 {
@@ -282,6 +306,8 @@ impl Checkpoints {
         let _lock = StoreLock::shared(self.git_dir.parent().unwrap_or(&self.git_dir))?;
         self.init()?;
         self.touch();
+        // Before anything below rewrites the index (see `rehash_recent`).
+        let last_write = std::fs::metadata(self.git_dir.join("index")).and_then(|m| m.modified()).ok();
         self.unstage_excluded()?;
         self.unstage_store()?;
         let mut add = vec!["add".into(), "-A".into(), "--".into(), ".".into()];
@@ -289,6 +315,9 @@ impl Checkpoints {
             add.push(p);
         }
         self.git_args(&add)?;
+        if let Some(t) = last_write {
+            self.rehash_recent(t)?;
+        }
         self.unstage_excluded()?;
         self.drop_large()?;
         let n = self.git(&["ls-files", "--cached"])?.lines().count();
@@ -850,9 +879,11 @@ mod tests {
         let legacy = c.git(&["rev-parse", "HEAD"]).unwrap().trim().to_string();
         fs::write(c.git_dir().join("legacy-marker"), "new").unwrap();
         fs::write(ws.join("a.txt"), "v2").unwrap();
-        c.restore(&legacy).unwrap();
+        let before = c.restore(&legacy).unwrap().expect("a safety snapshot of the v2 state");
         assert_eq!(fs::read_to_string(c.git_dir().join("legacy-marker")).unwrap(), "new", "rollback must not rewind the store");
         assert_eq!(fs::read_to_string(ws.join("a.txt")).unwrap(), "v1", "the workspace itself rolled back");
+        // Same size, same second as v1: the safety snapshot must still hold the edit (racy git).
+        assert_eq!(c.git(&["show", &format!("{before}:a.txt")]).unwrap(), "v2", "restore's safety snapshot kept the last edit");
         assert!(c.git_dir().join("HEAD").exists());
         assert!(c.snapshot("after", 1000).is_ok(), "the store still works");
     }

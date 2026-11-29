@@ -29,6 +29,13 @@ All notable changes to SE Agent are recorded here. The format follows
   and its icon.
 
 ### Fixed
+- Checkpoints: a file rewritten with the same size within the same second as its last snapshot
+  could be left out of the next snapshot ("racy git": git compares mtimes to the second, and the
+  store maintenance before `git add` rewrote the index and defeated git's own guard). For
+  `/undo` and `seagent checkpoint restore` this meant the safety snapshot taken before rolling
+  back could miss the user's last edit, so it could not be undone. Files modified since shortly
+  before the last index write are now re-read (`git add --renormalize`). Seen as a CI flake (1 in
+  ~100 runs under load); 0 in 2,400 stress runs after the fix.
 - `wasmi` 2.0.0 (and `wasmi_core`, `wasmi_ir`, `wasmi_collections`) was yanked upstream, which
   failed `cargo deny`; the lockfile moves to 2.0.4 (same major, `exec.backend = "wasm"`).
 - The end-to-end test read the version from a literal; it now reads `Cargo.toml`.
