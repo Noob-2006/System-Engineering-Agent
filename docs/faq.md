@@ -48,7 +48,7 @@
 App：直接安裝新版的安裝檔（Windows `setup.exe`／`.msi`、macOS 拖進「應用程式」取代、Linux 換新的 AppImage 或裝新的 deb／rpm、Android 裝新的 apk）。CLI：重跑安裝指令；或 `seagent update`；套件安裝的就用套件管理員（`apt upgrade`、`dnf upgrade`、`pacman -Syu`、`apk upgrade`）。設定與資料不受影響。從 0.1.0 升級要注意的事、各方式的對照表見 [install.md §10](install.md#10-版本與升級)。
 
 **Q：怎麼裝指定版本（例如 alpha）？**
-到 Releases 下載該版本的安裝檔；或 `install.sh` 加 `--version v0.2.1-alpha`。不指定時安裝最新的 Release。
+到 Releases 下載該版本的安裝檔；或 `install.sh` 加 `--version v0.2.2`。不指定時安裝最新的 Release。
 
 **Q：怎麼解除安裝？資料會留下嗎？**
 預設會留下設定、工作階段與稽核紀錄（它們可能是證據）。要完全清除見 [install.md §7](install.md#7-解除安裝)。

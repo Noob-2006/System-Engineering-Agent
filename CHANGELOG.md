@@ -29,6 +29,9 @@ All notable changes to SE Agent are recorded here. The format follows
   and its icon.
 
 ### Fixed
+- `wasmi` 2.0.0 (and `wasmi_core`, `wasmi_ir`, `wasmi_collections`) was yanked upstream, which
+  failed `cargo deny`; the lockfile moves to 2.0.4 (same major, `exec.backend = "wasm"`).
+- The end-to-end test read the version from a literal; it now reads `Cargo.toml`.
 - Container image labels named the licence as MIT; it is Apache-2.0 (bundled skills: MIT), as
   `Cargo.toml` and `REUSE.toml` say.
 - Managed llama.cpp (`model_path`): `seagent run` no longer leaves its `llama-server` running

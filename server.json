@@ -8,11 +8,11 @@
     "source": "github"
   },
   "websiteUrl": "https://github.com/Noob-2006/System-Engineering-Agent",
-  "version": "0.2.1-alpha",
+  "version": "0.2.2",
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/noob-2006/seagent:0.2.1-alpha",
+      "identifier": "ghcr.io/noob-2006/seagent:0.2.2",
       "transport": {
         "type": "stdio"
       },

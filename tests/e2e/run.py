@@ -7,6 +7,22 @@ SEAGENT = os.path.abspath(sys.argv[1])
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = tempfile.mkdtemp(prefix="seagent-e2e-")
 
+
+def _workspace_version():
+    """`[workspace.package] version` of the checkout, so a version bump needs no test edit."""
+    section = None
+    with open(os.path.join(HERE, "..", "..", "Cargo.toml"), encoding="utf-8") as f:
+        for line in f:
+            s = line.strip()
+            if s.startswith("["):
+                section = s
+            elif section == "[workspace.package]" and s.startswith("version"):
+                return s.split("=", 1)[1].strip().strip('"')
+    raise SystemExit("no [workspace.package] version in Cargo.toml")
+
+
+VERSION = _workspace_version()
+
 # ───────────── process hygiene (new-002) ─────────────
 # An interrupted run once left an `seagent daemon` (and its children) running for two days. Three
 # layers make that impossible:
@@ -257,7 +273,7 @@ def wait_tool_called(before, secs=30):
 @test
 def help_version_and_usage_errors():
     c, out, _ = seagent("version")
-    check(c == 0 and "seagent 0.2.1-alpha" in out, out)
+    check(c == 0 and f"seagent {VERSION} " in out, out)
     c, out, _ = seagent("help")
     check(c == 0 and "seagent run" in out, "help")
     c, _, err = seagent("frobnicate")

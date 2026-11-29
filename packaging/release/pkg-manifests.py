@@ -16,7 +16,12 @@ import re
 import sys
 
 REPO = "Noob-2006/System-Engineering-Agent"
-DESC = "Self-hosted AI agent in one Rust binary: any model, approval gates, sandboxed tools"
+# One line each, in the style each package manager asks for (Homebrew and AUR: neutral, no
+# package name, no comparisons).
+DESC = "Self-hosted AI agent in one Rust binary: any model, approval gates, sandboxed tools"  # winget
+DESC_SCOOP = "Self-hosted AI agent: any model, approval gates, sandboxed tools"
+DESC_BREW = "Self-hosted AI agent with approval gates and sandboxed tools"
+DESC_AUR = "Self-hosted AI agent with approval gates, sandboxed tools and a desktop VM (binary release)"
 
 
 def sums(*paths):
@@ -114,7 +119,7 @@ ManifestVersion: 1.10.0
     zipn = "seagent-x86_64-pc-windows-msvc.zip"
     write(os.path.join(out, "scoop", "seagent.json"), f"""{{
     "version": "{v}",
-    "description": "{DESC}",
+    "description": "{DESC_SCOOP}",
     "homepage": "https://github.com/{repo}",
     "license": "Apache-2.0",
     "architecture": {{
@@ -142,7 +147,7 @@ ManifestVersion: 1.10.0
     mac_a, mac_x = "seagent-aarch64-apple-darwin.tar.gz", "seagent-x86_64-apple-darwin.tar.gz"
     lin_a, lin_x = "seagent-aarch64-unknown-linux-gnu.tar.gz", "seagent-x86_64-unknown-linux-gnu.tar.gz"
     write(os.path.join(out, "homebrew", "seagent.rb"), f"""class Seagent < Formula
-  desc "{DESC}"
+  desc "{DESC_BREW}"
   homepage "https://github.com/{repo}"
   version "{v}"
   license "Apache-2.0"
@@ -185,7 +190,7 @@ end
 pkgname=seagent-bin
 pkgver={v}
 pkgrel={pkgrel}
-pkgdesc="{DESC}"
+pkgdesc="{DESC_AUR}"
 arch=('x86_64' 'aarch64')
 url="https://github.com/{repo}"
 license=('Apache-2.0')
@@ -204,7 +209,7 @@ package() {{
 }}
 """)
     write(os.path.join(out, "aur", ".SRCINFO"), f"""pkgbase = seagent-bin
-\tpkgdesc = {DESC}
+\tpkgdesc = {DESC_AUR}
 \tpkgver = {v}
 \tpkgrel = {pkgrel}
 \turl = https://github.com/{repo}
