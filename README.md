@@ -6,6 +6,8 @@ SE Agent（System Engineering Agent，指令 `seagent`）是自架的 AI 代理�
 
 桌機版預設會開一台內建的虛擬機（Debian + Xfce + Chromium）當作**代理的電腦**。代理的指令、瀏覽器和滑鼠鍵盤操作都在那台 VM 裡進行，你在主控台看得到即時畫面，可以隨時接手。
 
+![SE Agent 0.2.2 主控台：左邊是對話，右邊是桌面 VM 的即時畫面（VM 裡的 Chromium 開著本專案頁面）](docs/images/console-desktop-vm.png)
+
 > **Alpha 是什麼意思**：功能已經齊全，可以每天使用；但設定格式、指令名稱和網頁主控台在 0.x 期間還可能調整，升級前請先看 [CHANGELOG.md](CHANGELOG.md)。安裝檔還沒有程式碼簽章，Windows SmartScreen 和 macOS Gatekeeper 會跳警告。各平台驗證到什麼程度，見下方的[平台狀態](#平台狀態)。沒有備份的正式環境請勿使用。
 
 ## 目錄
