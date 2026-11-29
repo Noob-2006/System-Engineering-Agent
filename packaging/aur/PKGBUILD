@@ -1,0 +1,21 @@
+# Maintainer: The SE Agent Authors <https://github.com/Noob-2006/System-Engineering-Agent>
+pkgname=seagent-bin
+pkgver=0.2.2
+pkgrel=1
+pkgdesc="Self-hosted AI agent with approval gates, sandboxed tools and a desktop VM (binary release)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/Noob-2006/System-Engineering-Agent"
+license=('Apache-2.0')
+provides=('seagent')
+conflicts=('seagent')
+options=('!strip' '!debug')
+# Same file name every release: rename, so makepkg's source cache never serves an old one.
+source_x86_64=("seagent-${pkgver}-x86_64.tar.gz::https://github.com/Noob-2006/System-Engineering-Agent/releases/download/v${pkgver}/seagent-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("seagent-${pkgver}-aarch64.tar.gz::https://github.com/Noob-2006/System-Engineering-Agent/releases/download/v${pkgver}/seagent-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('47b2c5589ae1dd4f1733d04d5ce65f1fcbfd403204ef4eeb38b8dab8d61a45bb')
+sha256sums_aarch64=('5557a40f3468c5dbe11f2aea90d18013a3f31857b129f229c3cc11496f94a068')
+
+package() {
+  install -d "$pkgdir/usr"
+  cp -a "$srcdir/bin" "$srcdir/share" "$pkgdir/usr/"
+}
