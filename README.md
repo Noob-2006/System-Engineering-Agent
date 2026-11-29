@@ -1,6 +1,6 @@
 # ✦ SE Agent
 
-**版本 0.2.1-alpha（Alpha 測試版）** · Windows · macOS · Linux · Android · iOS
+**版本 0.2.2（Alpha 測試版）** · Windows · macOS · Linux · Android · iOS
 
 SE Agent（System Engineering Agent，指令 `seagent`）是自架的 AI 代理，以 Rust 撰寫。同一套程式碼跑在桌機、伺服器和手機上，是單一執行檔、依賴極少，可以長時間穩定地自動化工作。你用自然語言交代工作，它在**你自己的機器上**動手完成。模型只是它的「大腦」，可以隨時更換。
 
@@ -29,10 +29,11 @@ SE Agent（System Engineering Agent，指令 `seagent`）是自架的 AI 代理�
 
 | 你用的是 | 下載 | 然後 |
 |---|---|---|
-| Windows 10（1809 以上）／11，x64 | `SE-Agent_0.2.1-alpha_x64-setup.exe`（個人安裝，不需管理員）；或 `SE-Agent_0.2.1-alpha_x64_<語言>.msi`（en-US、zh-TW、zh-CN） | 點兩下 →「其他資訊 → 仍要執行」（未簽章）→ 安裝完自動開設定精靈 |
-| macOS 11 以上（Apple Silicon／Intel） | `SE-Agent_0.2.1-alpha_universal.dmg` | 拖進「應用程式」→ 第一次在 App 上按右鍵「打開」（未公證；macOS 15 以後改到「系統設定 → 隱私權與安全性」按「強制打開」） |
-| Linux 桌面（x86_64） | `SE-Agent_0.2.1-alpha_amd64.AppImage`（任何發行版）、`SE-Agent_0.2.1-alpha_amd64.deb`、`SE-Agent-0.2.1-0.1.alpha.x86_64.rpm` | `chmod +x` 後執行，或 `sudo apt install ./SE-Agent_*.deb`／`sudo dnf install ./SE-Agent-*.rpm` |
+| Windows 10（1809 以上）／11，x64 | `SE-Agent_0.2.2_x64-setup.exe`（個人安裝，不需管理員）；或 `SE-Agent_0.2.2_x64_<語言>.msi`（en-US、zh-TW、zh-CN） | 點兩下 →「其他資訊 → 仍要執行」（未簽章）→ 安裝完自動開設定精靈 |
+| macOS 11 以上（Apple Silicon／Intel） | `SE-Agent_0.2.2_universal.dmg` | 拖進「應用程式」→ 第一次在 App 上按右鍵「打開」（未公證；macOS 15 以後改到「系統設定 → 隱私權與安全性」按「強制打開」） |
+| Linux 桌面（x86_64） | `SE-Agent_0.2.2_amd64.AppImage`（任何發行版）、`SE-Agent_0.2.2_amd64.deb`、`SE-Agent-0.2.2-1.x86_64.rpm` | `chmod +x` 後執行，或 `sudo apt install ./SE-Agent_*.deb`／`sudo dnf install ./SE-Agent-*.rpm` |
 | Linux 伺服器（x86_64／aarch64） | 一個指令（見下方） | 照印出的連結開設定精靈 |
+| 只要命令列（Windows／macOS） | `seagent-x86_64-pc-windows-msvc.zip`、`seagent-aarch64-apple-darwin.tar.gz`、`seagent-x86_64-apple-darwin.tar.gz` | 解壓縮後執行 `bin\seagent.exe setup`（macOS：`bin/seagent setup`）；`share/` 要跟 `bin/` 放在一起 |
 | Android 8 以上（arm64） | `SE-Agent_android-arm64_app-universal-debug.apk` | 允許「安裝不明應用程式」後安裝 |
 | iOS／iPadOS | 尚未上架（要 Apple 開發者憑證） | — |
 
@@ -49,7 +50,7 @@ curl --proto '=https' --tlsv1.2 -fsSL https://github.com/Noob-2006/System-Engine
 
 - 升級：重跑同一個指令。
 - 解除安裝：`--uninstall` 會保留設定與資料，再加 `--purge` 一併清除。
-- 指定版本：`--version v0.2.1-alpha`。
+- 指定版本：`--version v0.2.2`。
 - 其他選項：`--port`、`--no-browser`、`--no-systemd`、`--local-binary PATH`、`--package FILE`、`--from-source`，`--help` 看全部。
 - 另有 deb／rpm／pacman／apk 套件、npm、Nix flake、Dockerfile、Helm chart、Ansible role，以及離線安裝包（`seagent-offline-*.tar.gz`），見 [docs/install.md](docs/install.md) 和 [docs/enterprise/install.md](docs/enterprise/install.md)。
 
@@ -86,7 +87,7 @@ seagent tui                                  # 終端機介面
 
 ## 平台狀態
 
-0.2.1-alpha 在各平台的驗證程度：
+0.2.2 在各平台的驗證程度（「實機」沿用 0.2.1-alpha 的實機結果；0.2.2 的安裝檔還沒有在實機上重新操作過）：
 
 - **實機**：在真的裝置上安裝並操作過。
 - **建置**：CI 能產出安裝檔、內容也檢查過，但還沒在該平台的實體裝置上操作過。

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Noob-2006/seagent",
+  "title": "SE Agent",
+  "description": "SE Agent's file, search, shell and memory tools over stdio, behind its approval and egress gates",
+  "repository": {
+    "url": "https://github.com/Noob-2006/System-Engineering-Agent",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Noob-2006/System-Engineering-Agent",
+  "version": "0.2.1-alpha",
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/noob-2006/seagent:0.2.1-alpha",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        { "type": "positional", "value": "mcp" },
+        { "type": "positional", "value": "serve" }
+      ]
+    }
+  ]
+}

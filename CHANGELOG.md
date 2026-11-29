@@ -6,7 +6,31 @@ All notable changes to SE Agent are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] — 2026-11-29
+
+### Added
+- ACP Registry (Zed, JetBrains): `seagent acp` now reports `authMethods` — Agent Auth
+  (`seagent-config`: `authenticate` checks that the default model's provider is usable and
+  answers `AUTH_REQUIRED` with the command to run) and, when the editor can run one, Terminal
+  Auth (`seagent-setup`: the editor runs `seagent acp --setup`, the first-run wizard). The
+  registry rejected an empty list. `seagent --setup` does the same for editors that replace the
+  agent's arguments. Keys stay in SE Agent's vault.
+- Command-line archives for Windows and macOS on every release: `seagent-x86_64-pc-windows-msvc.zip`,
+  `seagent-aarch64-apple-darwin.tar.gz`, `seagent-x86_64-apple-darwin.tar.gz` (same layout as the
+  Linux tarballs, `packaging/release/make-archive.py`). They are what the ACP Registry downloads
+  (it takes no installers); each passes the registry's handshake on its runner
+  (`packaging/release/acp-check.py`) before upload, and so do the x86_64 Linux tarballs.
+- Official MCP Registry: `seagent mcp serve` in the container image is published as
+  `io.github.Noob-2006/seagent` (`server.json`; images.yml `mcp-registry`, GitHub OIDC). The
+  images carry the `io.modelcontextprotocol.server.name` label, and the smoke job checks that
+  `docker run -i <image> mcp serve` lists tools. A Dockerfile change on `main` now runs the smoke
+  job (images are still pushed from tags only).
+- `packaging/acp/`: the registry entry generator (`agent-json.py`, from a release's checksums)
+  and its icon.
+
 ### Fixed
+- Container image labels named the licence as MIT; it is Apache-2.0 (bundled skills: MIT), as
+  `Cargo.toml` and `REUSE.toml` say.
 - Managed llama.cpp (`model_path`): `seagent run` no longer leaves its `llama-server` running
   after it exits (`std::process::exit` skipped the destructor); the server is a tied child that
   also dies with a crashed or `kill -9`ed seagent — PDEATHSIG on Linux/Android, a kill-on-close Job
@@ -49,6 +73,8 @@ All notable changes to SE Agent are recorded here. The format follows
   `cargo test` / `cargo run` work with a target directory outside the checkout.
 
 ### Changed
+- Versions are plain `X.Y.Z` from 0.2.2 on (the ACP Registry accepts no pre-release suffix); the
+  project is still Alpha, as the README says. MSI 0.2.2, Android versionCode 2002.
 - Faster debug builds and tests (docs/BUILD.md, "Build and test time"): debug builds keep line
   tables only and build third-party crates at `opt-level = 1`; the seagent unit tests no longer
   download the models.dev price file, and the Connections-page test no longer reaches public

@@ -55,7 +55,7 @@ USAGE
                                        Microsoft Teams meeting pipeline (Graph transcripts → summaries)
   seagent kanban <init|boards|create|list|show|…> [--board <slug>]   multi-agent board (dispatch, stats, log)
   seagent worktree list|add|rm|prune|restore   git worktrees for parallel sessions (`/worktree` in chat)
-  seagent acp                              ACP agent on stdio (for Zed, JetBrains, Neovim…)
+  seagent acp [--setup]                    ACP agent on stdio (for Zed, JetBrains, Neovim…); --setup: the editor's terminal login
   seagent acp-client <agent> <prompt…|->   drive an external ACP agent (claude, codex, gemini, opencode…)
                                        [--cwd DIR] [--permission-mode approve-all|approve-reads|deny-all]
                                        [--session ID] [--list] [--json]

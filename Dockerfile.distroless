@@ -26,6 +26,11 @@ RUN cargo build --release --locked --bin seagent \
  && cp -r /app/share /rootfs/share-seagent
 
 FROM gcr.io/distroless/static-debian12:nonroot
+# MCP Registry ownership proof: equals server.json `name` (see Dockerfile).
+ARG MCP_NAME=io.github.Noob-2006/seagent
+LABEL io.modelcontextprotocol.server.name="${MCP_NAME}" \
+      org.opencontainers.image.title="seagent" org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
+      org.opencontainers.image.source="https://github.com/Noob-2006/System-Engineering-Agent"
 COPY --from=builder /app/target/release/seagent /usr/bin/seagent
 COPY --from=builder /rootfs/share-seagent/ /usr/share/seagent/
 COPY --from=builder /app/packaging/vm/build-image.sh /app/packaging/vm/README.md /usr/share/seagent/vm/

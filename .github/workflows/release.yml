@@ -51,6 +51,8 @@ jobs:
           # ent-004: musl is really static, gnu really stays within glibc 2.28.
           packaging/release/check-binary.sh "$t" "target/$t/release/seagent" --max-glibc 2.28
           packaging/release/make-tarball.sh "$t" "target/$t/release/seagent" "seagent-$t.tar.gz" "${agent[@]}"
+          # The ACP Registry installs these tarballs: its auth handshake must pass (x86_64 runs here).
+          case "$t" in x86_64-*) python3 -I packaging/release/acp-check.py "seagent-$t.tar.gz" ;; esac
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: seagent-${{ matrix.target }}

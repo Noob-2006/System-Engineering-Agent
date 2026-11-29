@@ -222,6 +222,27 @@ jobs:
           esac
       - name: Collect
         run: apps/desktop/scripts/collect-bundles.sh '${{ matrix.triple }}' dist
+      # The command line alone for Windows/macOS (release.yml builds the Linux tarballs): what the
+      # ACP Registry downloads (it takes no installers) and what CLI-only users unpack. Each one
+      # must pass the registry's auth handshake on this runner before it is uploaded.
+      - name: CLI archives (seagent-<triple>.zip / .tar.gz) and the ACP Registry check
+        if: runner.os != 'Linux'
+        run: |
+          set -euo pipefail
+          PY=python3; "$PY" -c "import sys" 2>/dev/null || PY=python
+          bin=apps/desktop/src-tauri/binaries
+          case "${{ runner.os }}" in
+            Windows)
+              "$PY" -I packaging/release/make-archive.py x86_64-pc-windows-msvc "$bin/seagent-x86_64-pc-windows-msvc.exe" dist/seagent-x86_64-pc-windows-msvc.zip
+              bash "$GITHUB_WORKSPACE/.github/scripts/annotate.sh" "$PY" -I packaging/release/acp-check.py dist/seagent-x86_64-pc-windows-msvc.zip ;;
+            macOS)
+              for a in aarch64 x86_64; do
+                "$PY" -I packaging/release/make-archive.py "$a-apple-darwin" "$bin/seagent-$a-apple-darwin" "dist/seagent-$a-apple-darwin.tar.gz"
+              done
+              # The runner is Apple Silicon: the x86_64 binary is checked by `lipo` only.
+              bash "$GITHUB_WORKSPACE/.github/scripts/annotate.sh" "$PY" -I packaging/release/acp-check.py dist/seagent-aarch64-apple-darwin.tar.gz
+              lipo -archs "$bin/seagent-x86_64-apple-darwin" | grep -qx x86_64 ;;
+          esac
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
         with:
           name: seagent-app-${{ matrix.triple }}

@@ -15,6 +15,9 @@ without it the release is published unsigned with a warning (SHA256SUMS + attest
 | `verify-release.sh` | Verifies a downloaded dist directory: signature → per-file hashes → no extra files → SBOM parses. |
 | `repro-check.sh` | Builds the tree twice from different paths and compares artifact hashes. |
 | `make-tarball.sh` | Deterministic `seagent-<triple>.tar.gz`: `bin/seagent` + `share/seagent/` (skills, roles, catalogs, VM builder, sandbox-browser sources, systemd units). |
+| `make-archive.py` | The same layout as `make-tarball.sh` for any OS (Python; Windows `.zip`, macOS `.tar.gz`), exec bits from the git index. desktop.yml uses it for `seagent-x86_64-pc-windows-msvc.zip` and `seagent-{aarch64,x86_64}-apple-darwin.tar.gz`. |
+| `acp-check.py` | The ACP Registry's auth handshake against an archive (fresh HOME, one `initialize`, non-empty `authMethods`). CI runs it on every archive its runner can execute. |
+| `pkg-manifests.py` | winget, Scoop, Homebrew-formula and AUR (`seagent-bin`) manifests for a release, from `SHA256SUMS` + `SHA256SUMS-app.txt`. `../acp/agent-json.py` does the ACP Registry entry. |
 | `check-binary.sh` | CI gate: musl binaries are static, gnu binaries need no glibc newer than 2.28, CPU matches the triple. |
 | `DEPENDENCY-REVIEW.md` | The process for adding/bumping a crate, the dependency budget, advisory triage. |
 

@@ -20,7 +20,10 @@ COPY . .
 RUN cargo build --release --locked --bin seagent
 
 FROM registry.access.redhat.com/ubi9/ubi-minimal:latest
-LABEL org.opencontainers.image.title="seagent" org.opencontainers.image.licenses="MIT" \
+# MCP Registry ownership proof: equals server.json `name` (see Dockerfile).
+ARG MCP_NAME=io.github.Noob-2006/seagent
+LABEL io.modelcontextprotocol.server.name="${MCP_NAME}"
+LABEL org.opencontainers.image.title="seagent" org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
       org.opencontainers.image.source="https://github.com/Noob-2006/System-Engineering-Agent"
 RUN microdnf install -y --nodocs --setopt=install_weak_deps=0 git-core shadow-utils \
  && microdnf clean all \

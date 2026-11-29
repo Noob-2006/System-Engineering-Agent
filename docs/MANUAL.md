@@ -18,7 +18,7 @@
 
 ### 1.1 需求
 
-版本 **0.2.1-alpha**。
+版本 **0.2.2**。
 
 - Windows 10／11 x64、macOS 11+、Linux（x86_64／aarch64，任何發行版）、Android 8+、iOS；單一執行檔，不需要 root、不需要資料庫、不需要 Node。各平台的驗證程度見 README 的「平台狀態」。
 - 需要一個模型供應商的金鑰（或訂閱登入）；程式碼相關工具需要 `git`。VM 功能：Windows 安裝包內附 QEMU（開啟 Windows Hypervisor Platform 才有加速），Linux 需要 `/dev/kvm`，macOS 用 Virtualization.framework（見第 5 節）。
@@ -102,6 +102,8 @@ seagent chat                                      # 互動對話（/help 看清�
 | 花費 | `seagent usage --days 7`、`seagent usage --billing`（需要管理金鑰） |
 | 從其他 agent 匯入 | `seagent migrate`（偵測）、`seagent migrate from openclaw\|hermes\|claude\|codex --dry-run`（見 2.3） |
 | 介面 | `seagent tui`、`seagent app open`（網頁／PWA）、`seagent acp`（Zed／JetBrains／Neovim） |
+
+**編輯器（ACP）**：Zed、JetBrains 的 ACP Registry 可以直接安裝 SE Agent（Registry 從 Releases 下載各平台的 `seagent-<triple>` 壓縮檔，執行 `seagent acp`）；也可以手動設定 `"command": "seagent", "args": ["acp"]`。`initialize` 回報兩種登入方式：**Agent Auth**（`seagent-config`）——`authenticate` 檢查預設模型的供應商能不能用，不能用時回 `AUTH_REQUIRED`（-32000）並說明要執行什麼；**Terminal Auth**（`seagent-setup`，只在編輯器宣告支援時出現）——編輯器在終端機執行 `seagent acp --setup`（或 `seagent --setup`），跑第一次設定精靈，結束碼 0 代表完成，之後編輯器重新連線。金鑰一律存在 SE Agent 自己的金庫，不經過編輯器。實作：`crates/seagent-app/src/acp.rs`；測試：`crates/seagent/tests/acp_registry.rs`（照 Registry 驗證程式送的 `initialize`）。
 
 結束碼：`0` 完成、`1` 錯誤、`2` 用法錯誤、`3` 預算／上限／卡住、`130` 中斷。
 

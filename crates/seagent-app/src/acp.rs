@@ -33,6 +33,46 @@ use std::time::Duration;
 
 pub const PROTOCOL_VERSION: u64 = 1;
 
+/// ACP `AUTH_REQUIRED` error code.
+const AUTH_REQUIRED: i64 = -32000;
+const AUTH_AGENT: &str = "seagent-config";
+const AUTH_TERMINAL: &str = "seagent-setup";
+
+/// `authMethods` for `initialize` (ACP auth-methods RFD; the ACP registry requires one).
+/// Agent Auth: `authenticate` succeeds once the default model resolves to a provider — the
+/// keys come from `seagent setup` / `seagent login` / the vault, never from the editor.
+/// Terminal Auth (only when the client says it can run one): the client starts this same
+/// agent command plus `--setup` in a terminal, which runs the first-run wizard and exits.
+pub fn auth_methods(client_caps: &Value) -> Value {
+    let mut m = vec![json!({
+        "id": AUTH_AGENT,
+        "name": "SE Agent configuration",
+        "description": "Use the model providers configured with `seagent setup` or `seagent login`",
+        "type": "agent",
+    })];
+    let terminal = client_caps["auth"]["terminal"].as_bool() == Some(true) || client_caps["_meta"]["terminal-auth"].as_bool() == Some(true);
+    if terminal {
+        m.push(json!({
+            "id": AUTH_TERMINAL,
+            "name": "Run seagent setup",
+            "description": "Interactive setup in a terminal: model provider, API key, default model",
+            "type": "terminal",
+            "args": ["--setup"],
+        }));
+    }
+    Value::Array(m)
+}
+
+/// Can the default model be called? `Err` says what to run.
+fn model_ready(k: &Kernel) -> Result<(), String> {
+    let model = k.cfg.model.default.trim();
+    let provider = model.split_once('/').map(|(p, _)| p).unwrap_or(model);
+    if provider.is_empty() {
+        return Err("no default model is configured: run `seagent setup` (or `seagent login <provider>`)".into());
+    }
+    k.resolver.provider(provider).map(|_| ()).map_err(|e| format!("model `{model}` is not usable ({e}): run `seagent setup` (or `seagent login <provider>`)"))
+}
+
 /// The editor on the other end: writes frames, matches responses to our requests.
 pub struct Peer {
     out: Mutex<Box<dyn Write + Send>>,
@@ -476,11 +516,16 @@ fn handle(k: &Kernel, peer: &Arc<Peer>, commands: &[(String, String)], acp: &Acp
                     "mcpCapabilities": {"http": true, "sse": true},
                     "sessionCapabilities": {"list": {}, "resume": {}, "fork": {}, "close": {}},
                 },
-                "authMethods": [],
+                "authMethods": auth_methods(&p["clientCapabilities"]),
                 "agentInfo": {"name": "seagent", "title": "seagent", "version": env!("CARGO_PKG_VERSION")},
             }))
         }
-        "authenticate" => Ok(json!({})),
+        // Terminal Auth is never passed here (the client runs `seagent acp --setup` and
+        // reconnects); the agent method checks that the default model has a provider.
+        "authenticate" => match p["methodId"].as_str().unwrap_or(AUTH_AGENT) {
+            AUTH_AGENT => model_ready(k).map(|_| json!({})).map_err(|e| (AUTH_REQUIRED, e)),
+            m => Err((-32602, format!("unknown auth method `{m}`"))),
+        },
         "session/new" | "session/fork" => {
             let cwd = p["cwd"].as_str().map(PathBuf::from).unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
             if !cwd.is_absolute() {
@@ -700,6 +745,19 @@ mod tests {
         assert_eq!(imgs, vec![Block::Image { media_type: "image/png".into(), data: "AAAA".into() }]);
         assert_eq!(stop_reason(&EndReason::Interrupted), "cancelled");
         assert_eq!(rfc3339(86_400_000 + 3_723_000), "1970-01-02T01:02:03Z");
+    }
+
+    #[test]
+    fn auth_methods_always_offer_agent_auth_and_terminal_when_the_client_can() {
+        let ids = |v: Value| v.as_array().unwrap().iter().map(|m| format!("{}:{}", m["id"].as_str().unwrap(), m["type"].as_str().unwrap())).collect::<Vec<_>>();
+        assert_eq!(ids(auth_methods(&json!({}))), ["seagent-config:agent"]);
+        assert_eq!(ids(auth_methods(&json!({"auth": {"terminal": false}}))), ["seagent-config:agent"]);
+        // RFD capability, and the `_meta` flag the ACP registry's validator sends.
+        for caps in [json!({"auth": {"terminal": true}}), json!({"terminal": true, "_meta": {"terminal-auth": true}})] {
+            let m = auth_methods(&caps);
+            assert_eq!(ids(m.clone()), ["seagent-config:agent", "seagent-setup:terminal"]);
+            assert_eq!(m[1]["args"], json!(["--setup"]));
+        }
     }
 
     #[test]

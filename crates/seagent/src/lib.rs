@@ -195,7 +195,8 @@ fn dispatch(raw: Vec<String>) -> R {
             println!("seagent {} (log v{}, protocol v{})", env!("CARGO_PKG_VERSION"), seagent_kernel::event::LOG_VERSION, daemon::PROTOCOL_VERSION);
             Ok(0)
         }
-        "setup" | "onboard" => Ok(setup_web::dispatch(&a)?),
+        // `--setup`: ACP Terminal Auth from a client that replaces the agent's args (see cmd_acp).
+        "setup" | "onboard" | "--setup" => Ok(setup_web::dispatch(&a)?),
         "call" => cmd_call(&a),
         "run" => cmd_run(&a),
         "chat" => cmd_chat(&a),
@@ -2355,6 +2356,11 @@ fn cmd_tui(a: &Args) -> R {
 
 /// ACP agent on stdio for editors (Zed, JetBrains, Neovim…): `"command": "seagent", "args": ["acp"]`.
 fn cmd_acp(a: &Args) -> R {
+    // ACP Terminal Auth (`authMethods` type "terminal", args ["--setup"]): the editor runs this
+    // command in a terminal; the first-run wizard runs, and exit status 0 means "authenticated".
+    if a.flag("setup") {
+        return Ok(setup_web::dispatch(a)?);
+    }
     let slot: Arc<std::sync::OnceLock<Arc<seagent_app::acp::Peer>>> = Arc::default();
     let approver = Arc::new(seagent_app::acp::AcpApprover(slot.clone()));
     let c = build_agent(a, approver, false)?;

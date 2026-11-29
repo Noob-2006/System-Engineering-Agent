@@ -17,6 +17,12 @@ RUN cargo build --release --locked --bin seagent
 
 # debian-slim, not distroless: the agent runs real shell commands, git, node bridges.
 FROM debian:trixie-slim
+# MCP Registry ownership proof (`seagent mcp serve` over stdio): equals server.json `name`;
+# images.yml passes the repository owner's, so the two cannot drift.
+ARG MCP_NAME=io.github.Noob-2006/seagent
+LABEL io.modelcontextprotocol.server.name="${MCP_NAME}" \
+      org.opencontainers.image.title="seagent" org.opencontainers.image.licenses="Apache-2.0 AND MIT" \
+      org.opencontainers.image.source="https://github.com/Noob-2006/System-Engineering-Agent"
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tini ca-certificates bash git curl \
  && rm -rf /var/lib/apt/lists/* \

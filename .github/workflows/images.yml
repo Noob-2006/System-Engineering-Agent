@@ -9,6 +9,9 @@ name: images
 on:
   push:
     tags: ["v*"]
+    # A Dockerfile change on main runs the smoke job only (nothing is pushed off a tag).
+    branches: [main]
+    paths: ["Dockerfile*", ".dockerignore", "server.json", ".github/workflows/images.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,8 +35,9 @@ jobs:
           file: ${{ matrix.file }}
           load: true
           tags: seagent:smoke-${{ matrix.variant }}
+          build-args: MCP_NAME=io.github.${{ github.repository_owner }}/seagent
           cache-from: type=gha,scope=${{ matrix.variant }}
-      - name: starts, non-root, share/ present
+      - name: starts, non-root, share/ present, MCP over stdio
         run: |
           set -euo pipefail
           img='seagent:smoke-${{ matrix.variant }}'
@@ -41,7 +45,16 @@ jobs:
           uid="$(docker image inspect "$img" --format '{{.Config.User}}')"
           test -n "$uid" && test "$uid" != root && test "$uid" != 0
           docker run --rm "$img" skills list >/dev/null   # bundled share/ is found
+          # MCP Registry: the ownership label, and `docker run -i <image> mcp serve` answers.
+          label="$(docker image inspect "$img" --format '{{index .Config.Labels "io.modelcontextprotocol.server.name"}}')"
+          test "$label" = 'io.github.${{ github.repository_owner }}/seagent'
+          { printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}'
+            sleep 2
+            printf '%s\n' '{"jsonrpc":"2.0","method":"notifications/initialized"}' '{"jsonrpc":"2.0","id":2,"method":"tools/list"}'
+            sleep 3; } | timeout 60 docker run -i --rm "$img" mcp serve > mcp.out
+          python3 -c 'import json; r={m.get("id"): m for m in map(json.loads, open("mcp.out"))}; n=len(r[2]["result"]["tools"]); assert n > 0, r; print("mcp serve:", n, "tools")'
   build:
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: smoke
     permissions:
       contents: read
@@ -77,6 +90,7 @@ jobs:
           file: ${{ matrix.file }}
           platforms: ${{ matrix.platform }}
           outputs: type=image,name=${{ env.IMAGE }},push-by-digest=true,name-canonical=true,push=true
+          build-args: MCP_NAME=io.github.${{ github.repository_owner }}/seagent
           provenance: mode=max
           sbom: true
           cache-from: type=gha,scope=${{ matrix.variant }}-${{ matrix.pair }}
@@ -137,3 +151,45 @@ jobs:
             --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/.*" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com >/dev/null
           echo "signed $IMAGE@$digest ($tags)" >> "$GITHUB_STEP_SUMMARY"
+  mcp-registry:
+    # Lists `seagent mcp serve` (the debian image, stdio) in the official MCP Registry under
+    # io.github.<owner>/seagent. GitHub OIDC login: no secret. The image label (Dockerfile,
+    # MCP_NAME) proves ownership and must equal `name` here; both come from the repository owner.
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: merge
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
+      - name: mcp-publisher (pinned, signature verified)
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/$MCP_PUBLISHER_VERSION"
+          curl -fsSLO "$base/$archive"
+          curl -fsSLO "$base/$archive.sigstore.json"
+          cosign verify-blob "$archive" --bundle "$archive.sigstore.json" \
+            --certificate-identity-regexp '^https://github.com/modelcontextprotocol/registry/' \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          tar -xzf "$archive" mcp-publisher
+      - name: server.json for this tag
+        run: |
+          set -euo pipefail
+          python3 -I - <<'PY'
+          import json, os
+          ver = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          owner = os.environ["GITHUB_REPOSITORY_OWNER"]
+          s = json.load(open("server.json"))
+          s["name"] = f"io.github.{owner}/seagent"
+          s["version"] = ver
+          s["packages"][0]["identifier"] = f"ghcr.io/{owner.lower()}/seagent:{ver}"
+          json.dump(s, open("server.json", "w"), indent=2)
+          print(json.dumps(s, indent=2))
+          PY
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
