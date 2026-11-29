@@ -245,6 +245,12 @@ SE Agent 主要由 AI 程式代理寫成，過程由人類指揮與審查：
 
 每個 commit 都經過測試，由代理寫成的 commit 帶有 `Co-Authored-By` 標記。
 
+## 收錄
+
+<a href="https://aiagentsdirectory.com" target="_blank" rel="noopener" title="Discover AI Agents Directory"><img src="https://aiagentsdirectory.com/featured-badge.svg?v=2024" alt="Featured on AI Agents Directory" width="200" height="50" /></a>
+
+- 官方 MCP Registry：`io.github.Noob-2006/seagent`（`docker run -i --rm ghcr.io/noob-2006/seagent mcp serve`）
+
 ## 授權
 
 Apache License 2.0（[LICENSE](LICENSE)、[NOTICE](NOTICE)），0.2.0-alpha 以前的版本以 MIT 發布。部分程式轉寫自 OpenClaw、Hermes Agent 和 DeepSeek Harness；這些來源是 MIT 授權，版權與授權聲明依 MIT 的要求保留，見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。Windows 安裝包內附的 QEMU 是 GPL-2.0，原始碼位置寫在安裝包的 `vm\bundle.json` 和 [packaging/vm/README.md](packaging/vm/README.md)。

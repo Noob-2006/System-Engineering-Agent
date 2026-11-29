@@ -288,12 +288,18 @@ jobs:
       - name: Build APK
         working-directory: apps/desktop
         run: |
-          if [ -n "$ANDROID_KEYSTORE" ]; then
-            bash "$GITHUB_WORKSPACE/.github/scripts/annotate.sh" cargo tauri android build --ci --apk --target aarch64
-          else
-            # No release keystore: a debug-signed APK still installs (sideload) and runs.
-            bash "$GITHUB_WORKSPACE/.github/scripts/annotate.sh" cargo tauri android build --ci --apk --target aarch64 --debug
-          fi
+          args=(--ci --apk --target aarch64)
+          # No release keystore: a debug-signed APK still installs (sideload) and runs.
+          [ -n "$ANDROID_KEYSTORE" ] || args+=(--debug)
+          # Gradle fetches its plugins from Maven Central / the Gradle portal, which answer 429 under
+          # load (v0.2.2: the whole release waited on this job). Retry with a pause; Gradle's own cache
+          # keeps what the earlier attempt downloaded.
+          for attempt in 1 2 3; do
+            bash "$GITHUB_WORKSPACE/.github/scripts/annotate.sh" cargo tauri android build "${args[@]}" && exit 0
+            [ "$attempt" = 3 ] && exit 1
+            echo "::warning::android build attempt $attempt failed; retrying in $((attempt * 90)) s"
+            sleep $((attempt * 90))
+          done
       - name: Sign release APK (optional)
         if: env.ANDROID_KEYSTORE != ''
         run: |
