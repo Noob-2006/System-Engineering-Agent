@@ -11,6 +11,11 @@ All notable changes to SE Agent are recorded here. The format follows
   repository, for the command line on Windows / macOS / Linux; generated per release by
   `packaging/release/pkg-manifests.py` (winget manifests now use schema 1.28).
 
+### Fixed
+- Windows `setup.exe`: a silent install (`/S`, as winget and deployment tools run it) no longer
+  starts the optional virtual display driver install, whose UAC prompt nobody could answer, so
+  the install hung. Same as the MSI quiet install; the settings page installs the driver later.
+
 ## [0.2.2] — 2026-11-29
 
 ### Added

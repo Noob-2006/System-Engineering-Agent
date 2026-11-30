@@ -61,7 +61,9 @@ def main():
             sys.exit(f"pkg-manifests.py: {name} is not in the checksum files")
         return h[name]
 
-    # winget (schema 1.28): the NSIS installer, per-user, silent switches are NSIS defaults.
+    # winget (schema 1.28): the NSIS installer, per-user, silent switches are NSIS defaults. A silent
+    # install skips the optional display driver (its UAC prompt hung winget validation on 0.2.2,
+    # whose winget manifest therefore points at the MSIs).
     nsis = f"SE-Agent_{v}_x64-setup.exe"
     wd = os.path.join(out, "winget", "manifests", "n", "Noob-2006", "SEAgent", v)
     head = "# yaml-language-server: $schema=https://aka.ms/winget-manifest.{kind}.1.28.0.schema.json\n\n"
